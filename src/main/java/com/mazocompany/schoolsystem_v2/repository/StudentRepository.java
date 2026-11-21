@@ -1,6 +1,6 @@
-package com.schoolsystem_v2.repository;
+package com.mazocompany.schoolsystem_v2.repository;
 
-import com.schoolsystem_v2.entity.Student;
+import com.mazocompany.schoolsystem_v2.entity.Student;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

@@ -1,4 +1,4 @@
-package com.schoolsystem_v2.exception;
+package com.mazocompany.schoolsystem_v2.exception;
 
 
 import org.springframework.http.HttpStatus;
