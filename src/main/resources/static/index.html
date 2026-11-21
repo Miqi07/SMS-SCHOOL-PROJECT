@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>School Admission System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><h1>Your School Name</h1>
+    <p>School Management System · Admission prototype</p></header>
+<nav>
+    <button class="navbtn active" data-page="admission">New admission</button>
+    <button class="navbtn" data-page="students">Student register</button>
+</nav>
+<main>
+    <section id="admissionPage">
+        <form id="admissionForm" class="panel">
+            <h2>Student Admission Form</h2>
+            <p id="formMessage" class="message hidden" role="status"></p>
+            <h3>Student details</h3>
+            <div class="grid">
+                <div class="field"><label for="fullName">Student full name *</label><input id="fullName" name="fullName"
+                                                                                           required></div>
+                <div class="field"><label for="dob">Date of birth *</label><input id="dob" name="dob" type="date"
+                                                                                  required></div>
+                <div class="field"><label for="gender">Gender *</label><select id="gender" name="gender" required>
+                    <option value="">Choose</option>
+                    <option>Female</option>
+                    <option>Male</option>
+                    <option>Prefer not to say</option>
+                </select></div>
+                <div class="field"><label for="className">Class applying for *</label><select id="className"
+                                                                                              name="className" required>
+                    <option value="">Choose class</option>
+                    <option>Nursery</option>
+                    <option>Primary 1</option>
+                    <option>Primary 2</option>
+                    <option>Primary 3</option>
+                    <option>Primary 4</option>
+                    <option>Primary 5</option>
+                    <option>Primary 6</option>
+                    <option>Primary 7</option>
+                    <option>Senior 1</option>
+                    <option>Senior 2</option>
+                    <option>Senior 3</option>
+                    <option>Senior 4</option>
+                    <option>Senior 5</option>
+                    <option>Senior 6</option>
+                </select></div>
+                <div class="field full"><label for="address">Home address</label><textarea id="address"
+                                                                                           name="address"></textarea>
+                </div>
+                <div class="field full"><label for="photo">Student photograph (JPG/PNG)</label>
+                    <div class="photo-row"><img id="photoPreview" class="photo" alt="Photo preview"><input id="photo"
+                                                                                                           type="file"
+                                                                                                           accept="image/png,image/jpeg">
+                    </div>
+                    <p class="muted">Photo is previewed only in this prototype; it is not uploaded to a server.</p>
+                </div>
+            </div>
+            <h3>Parent / guardian</h3>
+            <div class="grid">
+                <div class="field"><label for="guardian">Parent/guardian full name *</label><input id="guardian"
+                                                                                                   name="guardian"
+                                                                                                   required></div>
+                <div class="field"><label for="phone">Phone number *</label><input id="phone" name="phone" type="tel"
+                                                                                   required></div>
+                <div class="field"><label for="email">Email</label><input id="email" name="email" type="email"></div>
+                <div class="field"><label for="emergency">Emergency contact</label><input id="emergency"
+                                                                                          name="emergency" type="tel">
+                </div>
+            </div>
+            <h3>Documents and payment evidence</h3>
+            <div class="grid">
+                <div class="field"><label for="report">Previous school report (PDF/image)</label><input id="report"
+                                                                                                        type="file"
+                                                                                                        accept=".pdf,image/png,image/jpeg">
+                </div>
+                <div class="field"><label for="birthCert">Birth certificate (PDF/image)</label><input id="birthCert"
+                                                                                                      type="file"
+                                                                                                      accept=".pdf,image/png,image/jpeg">
+                </div>
+                <div class="field"><label for="slip">Payment slip (PDF/image)</label><input id="slip" type="file"
+                                                                                            accept=".pdf,image/png,image/jpeg">
+                </div>
+                <div class="field"><label for="amount">Amount paid (UGX)</label><input id="amount" type="number"
+                                                                                       min="0"></div>
+            </div>
+            <p class="muted">For this demo, selected document names are recorded; file contents are not uploaded or
+                stored.</p>
+            <div class="actions">
+                <button type="reset" class="secondary">Clear form</button>
+                <button type="submit" class="primary">Save admission</button>
+            </div>
+        </form>
+    </section>
+    <section id="studentsPage" class="panel hidden">
+        <h2>Student register</h2>
+        <p id="registerMessage" class="message hidden" role="status"></p>
+        <div class="searchrow"><input id="search" placeholder="Search by student name or admission number">
+            <button id="clearSearch" class="secondary">Clear</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Admission no.</th>
+                    <th>Student</th>
+                    <th>Class</th>
+                    <th>Guardian</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody id="studentRows"></tbody>
+            </table>
+        </div>
+        <div id="emptyState" class="empty">No students registered yet. Add a student using New admission.</div>
+    </section>
+</main>
+<script src="app.js" defer></script>
+</body>
+</html>
