@@ -24,16 +24,6 @@ public class StudentController {
         this.studentService = studentService;
     }
 
-    @PostMapping("/test")
-    public ResponseEntity<StudentRecords> testStudent(
-            @RequestBody StudentRecords studentRecord) {
-
-        System.out.println("RECEIVED NAME: " + studentRecord.getFullName());
-        System.out.println("RECEIVED GENDER: " + studentRecord.getGender());
-        System.out.println("RECEIVED CLASS: " + studentRecord.getClassName());
-
-        return ResponseEntity.ok(studentRecord);
-    }
 
     @PostMapping
     public ResponseEntity<String> saveStudent(

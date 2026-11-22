@@ -13,11 +13,17 @@ target/
 .springBeans
 .sts4-cache
 
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
 ### IntelliJ IDEA ###
 .idea
 *.iws
 *.iml
 *.ipr
+*.env
 
 ### NetBeans ###
 /nbproject/private/
