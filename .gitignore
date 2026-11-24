@@ -13,6 +13,9 @@ target/
 .springBeans
 .sts4-cache
 
+# DATABASE OBJECTS
+*.dumps
+
 # Environment variables and secrets
 .env
 .env.*
