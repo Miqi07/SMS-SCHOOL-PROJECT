@@ -2,3 +2,7 @@
 .git
 .idea
 target/
+
+# DATABASE OBJECTS
+*.dumps
+*.dump
