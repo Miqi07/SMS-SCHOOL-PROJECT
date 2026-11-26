@@ -1,4 +1,4 @@
-package com.mazocompany.schoolsystem_v2.DTO;
+package com.mazocompany.schoolsystem_v2.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -12,7 +12,6 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Getter
-@Setter
 public class StudentRecords {
 
     @NotBlank(message = "Student full name is required")

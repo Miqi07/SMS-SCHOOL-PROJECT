@@ -1,18 +1,19 @@
 
 package com.mazocompany.schoolsystem_v2.controller;
 
-import com.mazocompany.schoolsystem_v2.DTO.StudentRecords;
+import com.mazocompany.schoolsystem_v2.dto.StudentRecords;
 import com.mazocompany.schoolsystem_v2.entity.Student;
 import com.mazocompany.schoolsystem_v2.service.StudentService;
 
 import jakarta.validation.Valid;
+
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+
 
 @RestController
 @RequestMapping("/api/students")
@@ -46,12 +47,8 @@ public class StudentController {
     public ResponseEntity<Student> findStudentById(
             @PathVariable Long id) {
 
-        Optional<Student> student =
-                studentService.findStudentById(id);
+        return ResponseEntity.ok(studentService.findStudentById(id).get());
 
-        return student
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PatchMapping("/{id}/status")

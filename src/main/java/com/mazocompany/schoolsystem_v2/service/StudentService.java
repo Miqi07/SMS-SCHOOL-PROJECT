@@ -1,13 +1,14 @@
 
 package com.mazocompany.schoolsystem_v2.service;
 
-import com.mazocompany.schoolsystem_v2.DTO.StudentRecords;
+import com.mazocompany.schoolsystem_v2.dto.StudentRecords;
 import com.mazocompany.schoolsystem_v2.entity.Student;
 import com.mazocompany.schoolsystem_v2.repository.StudentRepository;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -67,9 +68,18 @@ public class StudentService {
     @Transactional(readOnly = true)
     public Optional<Student> findStudentById(Long id) {
 
-        return studentRepository.findById(id);
+        Optional<Student> student =
+                Optional.of
+                        (studentRepository.findById(id).orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND, "Student not found"
+                                )));
+
+
+        return student;
 
     }
+
     @Transactional
     public Student updateStudentStatus(Long id, String newStatus) {
 

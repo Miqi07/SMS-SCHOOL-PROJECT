@@ -1,11 +1,15 @@
 
 package com.mazocompany.schoolsystem_v2.entity;
 
+import com.mazocompany.schoolsystem_v2.enums.SchoolStatus;
 import jakarta.persistence.*;
+import lombok.Getter;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
+@Getter
 @Table(name = "schools")
 public class School {
 
@@ -16,10 +20,10 @@ public class School {
     @Column(nullable = false, length = 150)
     private String name;
 
-    @Column(name = "contact_email", length = 150)
+    @Column(name = "contact_email", nullable = false, length = 150)
     private String contactEmail;
 
-    @Column(name = "phone_number", length = 30)
+    @Column(name = "phone_number", nullable = false, length = 30)
     private String phoneNumber;
 
     @Column(length = 255)
@@ -55,31 +59,5 @@ public class School {
         }
     }
 
-    public UUID getId() {
-        return id;
-    }
 
-    public String getName() {
-        return name;
-    }
-
-    public String getContactEmail() {
-        return contactEmail;
-    }
-
-    public String getPhoneNumber() {
-        return phoneNumber;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public SchoolStatus getStatus() {
-        return status;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
 }
