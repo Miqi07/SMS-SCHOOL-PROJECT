@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -48,17 +49,17 @@ public class SchoolUserService {
                 ));
 
         if (schoolUserRepository.existsBySchool_IdAndRole(
-                schoolId, UserRole.SCHOOL_ADMIN))
+                schoolId, UserRole.SCHOOL_ADMIN)) {
 
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "This school already has an administrator"
             );
 
-
+        }
         String normalizedEmail = request.email()
                 .trim()
-                .toLowerCase();
+                .toLowerCase(Locale.ROOT);
 
         if (schoolUserRepository
                 .findByEmailIgnoreCase(normalizedEmail)
@@ -80,11 +81,15 @@ public class SchoolUserService {
         String hashedPassword =
                 passwordEncoder.encode(request.password());
 
+        String normalizedPhone = request.phoneNumber() != null
+                ? request.phoneNumber().trim()
+                : null;
+
         SchoolUser user = new SchoolUser(
                 school,
                 request.fullName().trim(),
                 normalizedEmail,
-                request.phoneNumber(),
+                normalizedPhone,
                 hashedPassword,
                 UserRole.SCHOOL_ADMIN
         );

@@ -47,7 +47,7 @@ public class StudentController {
     public ResponseEntity<Student> findStudentById(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(studentService.findStudentById(id).get());
+        return ResponseEntity.ok(studentService.findStudentById(id));
 
     }
 

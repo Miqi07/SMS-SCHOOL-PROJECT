@@ -66,19 +66,15 @@ public class StudentService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Student> findStudentById(Long id) {
+    public Student findStudentById(Long id) {
 
-        Optional<Student> student =
-                Optional.of
-                        (studentRepository.findById(id).orElseThrow(() ->
-                                new ResponseStatusException(
-                                        HttpStatus.NOT_FOUND, "Student not found"
-                                )));
-
-
-        return student;
-
+        return studentRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Student not found"
+                ));
     }
+
 
     @Transactional
     public Student updateStudentStatus(Long id, String newStatus) {
