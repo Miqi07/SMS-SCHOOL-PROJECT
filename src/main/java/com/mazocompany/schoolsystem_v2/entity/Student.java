@@ -25,7 +25,11 @@ public class Student {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "admission_number", unique = true, length = 30)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "school_id")
+    private School school;
+
+    @Column(name = "admission_number", length = 30)
     private String admissionNumber;
 
     @Column(name = "full_name", nullable = false, length = 100)

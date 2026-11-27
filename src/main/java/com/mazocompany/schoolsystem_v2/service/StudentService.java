@@ -8,14 +8,13 @@ import com.mazocompany.schoolsystem_v2.repository.StudentRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Year;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @Service

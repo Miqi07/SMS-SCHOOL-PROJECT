@@ -4,13 +4,9 @@ package com.mazocompany.schoolsystem_v2.controller;
 import com.mazocompany.schoolsystem_v2.dto.StudentRecords;
 import com.mazocompany.schoolsystem_v2.entity.Student;
 import com.mazocompany.schoolsystem_v2.service.StudentService;
-
 import jakarta.validation.Valid;
-
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Map;
 
