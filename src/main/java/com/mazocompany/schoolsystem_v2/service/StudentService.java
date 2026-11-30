@@ -2,13 +2,14 @@
 package com.mazocompany.schoolsystem_v2.service;
 
 import com.mazocompany.schoolsystem_v2.dto.StudentRecords;
+import com.mazocompany.schoolsystem_v2.entity.School;
 import com.mazocompany.schoolsystem_v2.entity.Student;
+import com.mazocompany.schoolsystem_v2.repository.SchoolRepository;
 import com.mazocompany.schoolsystem_v2.repository.StudentRepository;
+import com.mazocompany.schoolsystem_v2.security.CurrentSchoolProvider;
 
 import org.modelmapper.ModelMapper;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,36 +17,47 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Year;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class StudentService {
 
     private final StudentRepository studentRepository;
+    private final SchoolRepository schoolRepository;
     private final ModelMapper modelMapper;
+    private final CurrentSchoolProvider currentSchoolProvider;
 
     public StudentService(
             StudentRepository studentRepository,
-            ModelMapper modelMapper) {
+            SchoolRepository schoolRepository,
+            ModelMapper modelMapper,
+            CurrentSchoolProvider currentSchoolProvider) {
 
         this.studentRepository = studentRepository;
+        this.schoolRepository = schoolRepository;
         this.modelMapper = modelMapper;
+        this.currentSchoolProvider = currentSchoolProvider;
     }
 
     @Transactional
     public Student save(StudentRecords studentRecord) {
 
-        // Automatically map matching DTO fields to the entity.
+        UUID schoolId = currentSchoolProvider.getSchoolId();
+
+        School school = schoolRepository.getReferenceById(schoolId);
+
         Student student = modelMapper.map(
                 studentRecord,
                 Student.class
         );
 
-        // Generate database ID first.
+        // Ownership comes from the authenticated account, never the request.
+        student.setSchool(school);
+
         studentRepository.saveAndFlush(student);
 
-        // Generate a unique admission number.
         String admissionNumber = String.format(
-                "GL-%d-%05d",
+                "ADM-%d-%05d",
                 Year.now().getValue(),
                 student.getId()
         );
@@ -55,35 +67,37 @@ public class StudentService {
         return studentRepository.save(student);
     }
 
-
     @Transactional(readOnly = true)
     public List<Student> returnAll() {
 
-        return studentRepository.findAll(
-                Sort.by(Sort.Direction.ASC, "fullName")
+        UUID schoolId = currentSchoolProvider.getSchoolId();
+
+        return studentRepository.findAllBySchool_IdOrderByFullNameAsc(
+                schoolId
         );
     }
 
     @Transactional(readOnly = true)
     public Student findStudentById(Long id) {
 
-        return studentRepository.findById(id)
+        UUID schoolId = currentSchoolProvider.getSchoolId();
+
+        return studentRepository.findByIdAndSchool_Id(id, schoolId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Student not found"
                 ));
     }
 
-
     @Transactional
     public Student updateStudentStatus(Long id, String newStatus) {
 
-        // Normalize the status received from the frontend.
+        UUID schoolId = currentSchoolProvider.getSchoolId();
+
         String status = newStatus == null
-                ? ""   //if null true then "" or else trim and uppercase
+                ? ""
                 : newStatus.trim().toUpperCase();
 
-        // Only these two decisions are allowed.
         if (!Set.of("ACCEPTED", "REJECTED").contains(status)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -91,14 +105,13 @@ public class StudentService {
             );
         }
 
-        // Find the student.
-        Student student = studentRepository.findById(id)
+        Student student = studentRepository
+                .findByIdAndSchool_Id(id, schoolId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Student not found."
                 ));
 
-        // Only pending admissions can receive a decision.
         if (!"PENDING".equals(student.getStatus())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -106,7 +119,6 @@ public class StudentService {
             );
         }
 
-        // Update and save.
         student.setStatus(status);
 
         return studentRepository.save(student);

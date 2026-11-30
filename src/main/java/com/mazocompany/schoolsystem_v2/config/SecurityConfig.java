@@ -1,4 +1,3 @@
-
 package com.mazocompany.schoolsystem_v2.config;
 
 import com.mazocompany.schoolsystem_v2.security.SchoolUserDetailsService;
@@ -8,7 +7,6 @@ import org.springframework.context.annotation.Configuration;
 
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -50,10 +48,13 @@ public class SecurityConfig {
                                 "/index.html"
                         ).authenticated()
 
-                        // Keep APIs closed until their
-                        // authorization and tenant isolation
-                        // are implemented.
-                        .requestMatchers("/api/**").denyAll()
+                        .requestMatchers(
+                                "/api/students",
+                                "/api/students/**"
+                        ).hasRole("SCHOOL_ADMIN")
+
+                        // School management endpoints remain closed.
+                        .requestMatchers("/api/schools/**").denyAll()
 
                         .anyRequest().denyAll()
                 )
@@ -81,7 +82,7 @@ public class SecurityConfig {
                         )
                 );
 
-        // CSRF remains enabled by default.
+        // CSRF remains enabled.
         return http.build();
     }
 }

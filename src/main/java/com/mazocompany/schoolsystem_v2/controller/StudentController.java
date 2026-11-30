@@ -1,15 +1,17 @@
-
 package com.mazocompany.schoolsystem_v2.controller;
 
 import com.mazocompany.schoolsystem_v2.dto.StudentRecords;
+import com.mazocompany.schoolsystem_v2.dto.StudentResponse;
 import com.mazocompany.schoolsystem_v2.entity.Student;
 import com.mazocompany.schoolsystem_v2.service.StudentService;
+
 import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.Map;
-
 
 @RestController
 @RequestMapping("/api/students")
@@ -20,7 +22,6 @@ public class StudentController {
     public StudentController(StudentService studentService) {
         this.studentService = studentService;
     }
-
 
     @PostMapping
     public ResponseEntity<String> saveStudent(
@@ -34,21 +35,27 @@ public class StudentController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Student>> findAll() {
-        return ResponseEntity.ok(studentService.returnAll());
+    public ResponseEntity<List<StudentResponse>> findAll() {
+
+        List<StudentResponse> students = studentService.returnAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+
+        return ResponseEntity.ok(students);
     }
 
-
     @GetMapping("/{id}")
-    public ResponseEntity<Student> findStudentById(
+    public ResponseEntity<StudentResponse> findStudentById(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(studentService.findStudentById(id));
-
+        return ResponseEntity.ok(
+                toResponse(studentService.findStudentById(id))
+        );
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<Student> updateStudentStatus(
+    public ResponseEntity<StudentResponse> updateStudentStatus(
             @PathVariable Long id,
             @RequestBody Map<String, String> request) {
 
@@ -57,6 +64,26 @@ public class StudentController {
                 request.get("status")
         );
 
-        return ResponseEntity.ok(updatedStudent);
+        return ResponseEntity.ok(toResponse(updatedStudent));
+    }
+
+    private StudentResponse toResponse(Student student) {
+
+        return new StudentResponse(
+                student.getId(),
+                student.getAdmissionNumber(),
+                student.getFullName(),
+                student.getDateOfBirth(),
+                student.getGender(),
+                student.getClassName(),
+                student.getStudyArrangement(),
+                student.getAddress(),
+                student.getGuardianName(),
+                student.getGuardianPhone(),
+                student.getGuardianEmail(),
+                student.getEmergencyContact(),
+                student.getStatus(),
+                student.getCreatedAt()
+        );
     }
 }

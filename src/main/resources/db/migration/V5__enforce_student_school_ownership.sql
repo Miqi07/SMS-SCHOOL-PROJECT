@@ -1,0 +1,2 @@
+ALTER TABLE students
+    ALTER COLUMN school_id SET NOT NULL;
