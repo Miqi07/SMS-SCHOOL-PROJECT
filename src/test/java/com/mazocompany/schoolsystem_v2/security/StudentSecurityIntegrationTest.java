@@ -1,0 +1,378 @@
+
+package com.mazocompany.schoolsystem_v2.security;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class StudentSecurityIntegrationTest {
+
+    private static final String PASSWORD = "TestPassword123!";
+
+    private static final String SCHOOL_A_ADMIN =
+            "admin-a@test-school.com";
+
+    private static final String SCHOOL_B_ADMIN =
+            "admin-b@test-school.com";
+
+    private static final String SCHOOL_A_REGISTRAR =
+            "registrar-a@test-school.com";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    private UUID schoolAId;
+    private UUID schoolBId;
+
+    private long schoolAStudentId;
+    private long schoolBStudentId;
+
+    @BeforeEach
+    void setUp() {
+        schoolAId = UUID.randomUUID();
+        schoolBId = UUID.randomUUID();
+
+        insertSchool(schoolAId, "Test School A", "school-a@test.com");
+        insertSchool(schoolBId, "Test School B", "school-b@test.com");
+
+        insertUser(
+                schoolAId,
+                "School A Administrator",
+                SCHOOL_A_ADMIN,
+                "SCHOOL_ADMIN"
+        );
+
+        insertUser(
+                schoolBId,
+                "School B Administrator",
+                SCHOOL_B_ADMIN,
+                "SCHOOL_ADMIN"
+        );
+
+        // A registrar is deliberately not a SCHOOL_ADMIN.
+        insertUser(
+                schoolAId,
+                "School A Registrar",
+                SCHOOL_A_REGISTRAR,
+                "REGISTRAR"
+        );
+
+        schoolAStudentId = insertStudent(
+                schoolAId,
+                "Student Belonging To School A",
+                "ADM-TEST-A"
+        );
+
+        schoolBStudentId = insertStudent(
+                schoolBId,
+                "Student Belonging To School B",
+                "ADM-TEST-B"
+        );
+    }
+
+    @Test
+    void schoolAAdministratorCanOnlySeeSchoolAStudents()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/api/students").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].fullName")
+                        .value("Student Belonging To School A"));
+    }
+
+    @Test
+    void schoolBAdministratorCanOnlySeeSchoolBStudents()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_B_ADMIN);
+
+        mockMvc.perform(get("/api/students").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].fullName")
+                        .value("Student Belonging To School B"));
+    }
+
+    @Test
+    void schoolACannotReadSchoolBStudent()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(
+                        get("/api/students/{id}", schoolBStudentId)
+                                .session(session)
+                )
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void schoolACannotUpdateSchoolBStudent()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(
+                        patch("/api/students/{id}/status", schoolBStudentId)
+                                .session(session)
+                                .with(csrf())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {"status":"ACCEPTED"}
+                                        """)
+                )
+                .andExpect(status().isNotFound());
+
+        String status = jdbcTemplate.queryForObject(
+                "SELECT status FROM students WHERE id = ?",
+                String.class,
+                schoolBStudentId
+        );
+
+        org.junit.jupiter.api.Assertions.assertEquals("PENDING", status);
+    }
+
+    @Test
+    void unauthenticatedUserCannotAccessStudentApi()
+            throws Exception {
+
+        mockMvc.perform(get("/api/students"))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void registrarCannotAccessSchoolAdminOnlyStudentApi()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_REGISTRAR);
+
+        mockMvc.perform(get("/api/students").session(session))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void postWithoutCsrfTokenIsRejected()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(
+                        post("/api/students")
+                                .session(session)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(validStudentJson())
+                )
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void patchWithoutCsrfTokenIsRejected()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(
+                        patch("/api/students/{id}/status", schoolAStudentId)
+                                .session(session)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {"status":"ACCEPTED"}
+                                        """)
+                )
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void authorizedPostWithCsrfTokenCreatesStudentForAuthenticatedSchool()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(
+                        post("/api/students")
+                                .session(session)
+                                .with(csrf())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(validStudentJson())
+                )
+                .andExpect(status().isOk());
+
+        Integer count = jdbcTemplate.queryForObject(
+                """
+                        SELECT COUNT(*)
+                        FROM students
+                        WHERE school_id = ?
+                          AND full_name = ?
+                        """,
+                Integer.class,
+                schoolAId,
+                "New Student From School A"
+        );
+
+        org.junit.jupiter.api.Assertions.assertEquals(1, count);
+    }
+
+    @Test
+    void authorizedPatchWithCsrfTokenUpdatesOwnStudent()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(
+                        patch("/api/students/{id}/status", schoolAStudentId)
+                                .session(session)
+                                .with(csrf())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {"status":"ACCEPTED"}
+                                        """)
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACCEPTED"));
+    }
+
+    private MockHttpSession login(String email) throws Exception {
+
+        MvcResult result = mockMvc.perform(
+                        formLogin()
+                                .user(email)
+                                .password(PASSWORD)
+
+                )
+                .andExpect(authenticated())
+                .andReturn();
+
+        return (MockHttpSession) result.getRequest().getSession(false);
+    }
+
+    private void insertSchool(
+            UUID id,
+            String name,
+            String email
+    ) {
+        jdbcTemplate.update(
+                """
+                        INSERT INTO schools (
+                            id, name, contact_email, phone_number,
+                            address, status, created_at
+                        )
+                        VALUES (?, ?, ?, ?, ?, 'ACTIVE', CURRENT_TIMESTAMP)
+                        """,
+                id,
+                name,
+                email,
+                "+256700000001",
+                "Test Address"
+        );
+    }
+
+    private void insertUser(
+            UUID schoolId,
+            String fullName,
+            String email,
+            String role
+    ) {
+        jdbcTemplate.update(
+                """
+                        INSERT INTO school_users (
+                            id, school_id, full_name, email,
+                            phone_number, password_hash, role,
+                            status, created_at
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', CURRENT_TIMESTAMP)
+                        """,
+                UUID.randomUUID(),
+                schoolId,
+                fullName,
+                email,
+                "+256700000002",
+                passwordEncoder.encode(PASSWORD),
+                role
+        );
+    }
+
+    private long insertStudent(
+            UUID schoolId,
+            String fullName,
+            String admissionNumber
+    ) {
+        jdbcTemplate.update(
+                """
+                        INSERT INTO students (
+                            school_id, admission_number, full_name,
+                            date_of_birth, gender, class_name,
+                            study_arrangement, guardian_name,
+                            guardian_phone, status, created_at
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING',
+                                CURRENT_TIMESTAMP)
+                        """,
+                schoolId,
+                admissionNumber,
+                fullName,
+                LocalDate.of(2010, 1, 1),
+                "Male",
+                "S1",
+                "DAY",
+                "Test Guardian",
+                "+256700000003"
+        );
+
+        return jdbcTemplate.queryForObject(
+                "SELECT id FROM students WHERE admission_number = ? AND school_id = ?",
+                Long.class,
+                admissionNumber,
+                schoolId
+        );
+    }
+
+    private String validStudentJson() {
+        return """
+                {
+                    "fullName": "New Student From School A",
+                    "dateOfBirth": "2010-05-12",
+                    "gender": "Male",
+                    "className": "S1",
+                    "studyArrangement": "DAY",
+                    "address": "Kampala",
+                    "guardianName": "Test Parent",
+                    "guardianPhone": "+256700000004",
+                    "guardianEmail": "parent@example.com",
+                    "emergencyContact": "+256700000005"
+                }
+                """;
+    }
+}
