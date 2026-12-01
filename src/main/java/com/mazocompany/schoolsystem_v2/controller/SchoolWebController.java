@@ -84,14 +84,29 @@ public class SchoolWebController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String className,
             @RequestParam(required = false) String status,
+            @RequestHeader(value = "HX-Request", required = false) String hxRequest,
             Model model) {
 
-        model.addAttribute(
-                "students",
-                filter(studentService.returnAll(), q, className, status)
-        );
+        List<Student> all = studentService.returnAll();
+        List<Student> filtered = filter(all, q, className, status);
 
-        return "school/fragments/student-table :: tableContent";
+        // HTMX receives only the table body. A normal browser request receives
+        // the complete register page, so the form still works without JavaScript.
+        if ("true".equalsIgnoreCase(hxRequest)) {
+            model.addAttribute("students", filtered);
+            return "school/fragments/student-table :: tableContent";
+        }
+
+        model.addAttribute("students", filtered);
+        model.addAttribute("totalCount", all.size());
+        model.addAttribute("pendingCount", count(all, "PENDING"));
+        model.addAttribute("acceptedCount", count(all, "ACCEPTED"));
+        model.addAttribute("rejectedCount", count(all, "REJECTED"));
+        model.addAttribute("q", q == null ? "" : q);
+        model.addAttribute("className", className == null ? "" : className);
+        model.addAttribute("status", status == null ? "" : status);
+
+        return "school/student-register";
     }
 
     @GetMapping("/students/{id}")
