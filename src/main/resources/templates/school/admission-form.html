@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>New admission</title></head>
+<body>
+<main>
+    <div class="page-heading">
+        <div><p class="eyebrow">ADMISSIONS</p><h1>Register a student</h1>
+            <p class="text-muted">Enter the student's details and parent or guardian contact.</p></div>
+        <a class="btn btn-outline-secondary" th:href="@{/school/students}">Back to register</a>
+    </div>
+    <div class="alert alert-danger" th:if="${#fields.hasAnyErrors()}">Please correct the highlighted fields and submit again.</div>
+    <form th:action="@{/school/admissions}" th:object="${studentRecords}" method="post" class="form-panel">
+        <section class="form-section">
+            <h2>Student information</h2>
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="fullName">Full name *</label>
+                    <input class="form-control" id="fullName" th:field="*{fullName}">
+                    <div class="field-error" th:errors="*{fullName}"></div></div>
+                <div class="col-md-6"><label class="form-label" for="dateOfBirth">Date of birth *</label>
+                    <input class="form-control" id="dateOfBirth" type="date" th:field="*{dateOfBirth}">
+                    <div class="field-error" th:errors="*{dateOfBirth}"></div></div>
+                <div class="col-md-4"><label class="form-label" for="gender">Gender *</label>
+                    <select class="form-select" id="gender" th:field="*{gender}">
+                        <option value="">Choose gender</option><option value="Female">Female</option><option value="Male">Male</option>
+                    </select><div class="field-error" th:errors="*{gender}"></div></div>
+                <div class="col-md-4"><label class="form-label" for="className">Class *</label>
+                    <select class="form-select" id="className" th:field="*{className}">
+                        <option value="">Choose class</option>
+                        <option th:each="level : ${#numbers.sequence(1,6)}" th:value="'S' + ${level}" th:text="'Senior ' + ${level}"></option>
+                    </select><div class="field-error" th:errors="*{className}"></div></div>
+                <div class="col-md-4"><label class="form-label" for="studyArrangement">Study arrangement *</label>
+                    <select class="form-select" id="studyArrangement" th:field="*{studyArrangement}">
+                        <option value="">Choose arrangement</option><option value="DAY">Day</option><option value="BOARDING">Boarding</option>
+                    </select><div class="field-error" th:errors="*{studyArrangement}"></div></div>
+                <div class="col-12"><label class="form-label" for="address">Home address</label>
+                    <textarea class="form-control" id="address" rows="2" th:field="*{address}"></textarea>
+                    <div class="field-error" th:errors="*{address}"></div></div>
+            </div>
+        </section>
+        <section class="form-section">
+            <h2>Parent / guardian</h2>
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="guardianName">Full name *</label>
+                    <input class="form-control" id="guardianName" th:field="*{guardianName}">
+                    <div class="field-error" th:errors="*{guardianName}"></div></div>
+                <div class="col-md-6"><label class="form-label" for="guardianPhone">Phone number *</label>
+                    <input class="form-control" id="guardianPhone" type="tel" th:field="*{guardianPhone}">
+                    <div class="field-error" th:errors="*{guardianPhone}"></div></div>
+                <div class="col-md-6"><label class="form-label" for="guardianEmail">Email</label>
+                    <input class="form-control" id="guardianEmail" type="email" th:field="*{guardianEmail}">
+                    <div class="field-error" th:errors="*{guardianEmail}"></div></div>
+                <div class="col-md-6"><label class="form-label" for="emergencyContact">Emergency contact</label>
+                    <input class="form-control" id="emergencyContact" type="tel" th:field="*{emergencyContact}">
+                    <div class="field-error" th:errors="*{emergencyContact}"></div></div>
+            </div>
+        </section>
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" th:href="@{/school/students}">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save admission</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>
