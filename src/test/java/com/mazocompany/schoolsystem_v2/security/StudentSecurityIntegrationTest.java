@@ -489,6 +489,30 @@ class StudentSecurityIntegrationTest {
                 .andExpect(redirectedUrl("/school/students"));
     }
 
+    @Test
+    void schoolAdministratorCanAcceptOwnPendingAdmissionFromProfile()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(post("/school/students/{id}/status", schoolAStudentId)
+                        .session(session)
+                        .with(csrf())
+                        .param("status", "ACCEPTED"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl(
+                        "/school/students/" + schoolAStudentId));
+
+        String status = jdbcTemplate.queryForObject(
+                "SELECT status FROM students WHERE id = ? AND school_id = ?",
+                String.class,
+                schoolAStudentId,
+                schoolAId
+        );
+
+        org.junit.jupiter.api.Assertions.assertEquals("ACCEPTED", status);
+    }
+
     private MockHttpSession login(String email) throws Exception {
 
         MvcResult result = mockMvc.perform(
