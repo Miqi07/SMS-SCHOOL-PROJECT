@@ -1,10 +1,8 @@
 package com.mazocompany.schoolsystem_v2.config;
 
 import com.mazocompany.schoolsystem_v2.security.SchoolUserDetailsService;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -21,9 +19,7 @@ public class SecurityConfig {
     ) {
         DaoAuthenticationProvider provider =
                 new DaoAuthenticationProvider(userDetailsService);
-
         provider.setPasswordEncoder(passwordEncoder);
-
         return provider;
     }
 
@@ -36,39 +32,42 @@ public class SecurityConfig {
         http
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth -> auth
-
                         .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/app.js",
+                                "/styles.css",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**"
                         ).permitAll()
-
                         .requestMatchers(
                                 "/school",
                                 "/school/**",
                                 "/api/students",
                                 "/api/students/**"
                         ).hasRole("SCHOOL_ADMIN")
-
                         .requestMatchers("/api/schools/**").denyAll()
-
                         .anyRequest().denyAll()
                 )
                 .formLogin(form -> form
                         .defaultSuccessUrl("/school", true)
                         .permitAll()
                 )
-
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID")
+                        .permitAll()
+                )
                 .sessionManagement(session -> session
-                        .sessionCreationPolicy(
-                                SessionCreationPolicy.IF_REQUIRED
-                        )
-                        .sessionFixation(fixation ->
-                                fixation.migrateSession()
-                        )
+                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                        .sessionFixation(fixation -> fixation.migrateSession())
                 );
 
-        // CSRF remains enabled.
+        // CSRF protection intentionally remains enabled.
         return http.build();
     }
 }
