@@ -263,6 +263,79 @@ class StudentSecurityIntegrationTest {
                 .andExpect(jsonPath("$.status").value("ACCEPTED"));
     }
 
+
+    @Test
+    void schoolAdministratorCanOpenThymeleafStudentRegister()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/school/students").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("school/student-register"))
+                .andExpect(model().attributeExists(
+                        "students",
+                        "totalCount",
+                        "pendingCount",
+                        "acceptedCount",
+                        "rejectedCount"
+                ));
+    }
+
+    @Test
+    void schoolAdministratorCanOpenThymeleafAdmissionForm()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/school/admissions/new").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("school/admission-form"))
+                .andExpect(model().attributeExists("studentRecords"));
+    }
+
+    @Test
+    void registrarCannotOpenSchoolAdminThymeleafPages()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_REGISTRAR);
+
+        mockMvc.perform(get("/school/students").session(session))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void schoolAdministratorCanSubmitValidThymeleafAdmission()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(post("/school/admissions")
+                        .session(session)
+                        .with(csrf())
+                        .param("fullName", "Thymeleaf Test Student")
+                        .param("dateOfBirth", "2010-05-12")
+                        .param("gender", "Male")
+                        .param("className", "S2")
+                        .param("studyArrangement", "DAY")
+                        .param("address", "Kampala")
+                        .param("guardianName", "Test Parent")
+                        .param("guardianPhone", "+256700000004")
+                        .param("guardianEmail", "parent@example.com")
+                        .param("emergencyContact", "+256700000005"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/school/students"));
+
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM students WHERE school_id = ? AND full_name = ?",
+                Integer.class,
+                schoolAId,
+                "Thymeleaf Test Student"
+        );
+
+        org.junit.jupiter.api.Assertions.assertEquals(1, count);
+    }
+
     private MockHttpSession login(String email) throws Exception {
 
         MvcResult result = mockMvc.perform(
