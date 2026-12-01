@@ -33,14 +33,16 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/",
-                                "/index.html",
                                 "/app.js",
                                 "/styles.css",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**"
                         ).permitAll()
+                        .requestMatchers(
+                                "/",
+                                "/index.html"
+                        ).authenticated()
                         .requestMatchers(
                                 "/school",
                                 "/school/**",
@@ -67,7 +69,7 @@ public class SecurityConfig {
                         .sessionFixation(fixation -> fixation.migrateSession())
                 );
 
-        // CSRF protection intentionally remains enabled.
+        // CSRF remains enabled.
         return http.build();
     }
 }
