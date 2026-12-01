@@ -53,6 +53,7 @@ public class SecurityConfig {
                         .anyRequest().denyAll()
                 )
                 .formLogin(form -> form
+                        .loginPage("/login")
                         .defaultSuccessUrl("/school", true)
                         .permitAll()
                 )
