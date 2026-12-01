@@ -26,7 +26,7 @@
                 <div class="col-md-4"><label class="form-label" for="className">Class *</label>
                     <select class="form-select" id="className" th:field="*{className}">
                         <option value="">Choose class</option>
-                        <option th:each="level : ${#numbers.sequence(1,6)}" th:value="'S' + ${level}" th:text="'Senior ' + ${level}"></option>
+                        <option th:each="level : ${#numbers.sequence(1,6)}" th:value="${'S' + level}" th:text="${'Senior ' + level}"></option>
                     </select><div class="field-error" th:errors="*{className}"></div></div>
                 <div class="col-md-4"><label class="form-label" for="studyArrangement">Study arrangement *</label>
                     <select class="form-select" id="studyArrangement" th:field="*{studyArrangement}">
