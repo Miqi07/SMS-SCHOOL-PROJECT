@@ -112,7 +112,11 @@
             <scope>test</scope>
         </dependency>
 
-
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+        
         <!-- Existing WebMVC tests -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -35,41 +35,27 @@ public class SecurityConfig {
 
         http
                 .authenticationProvider(authenticationProvider)
-
                 .authorizeHttpRequests(auth -> auth
 
                         .requestMatchers(
-                                "/app.js",
-                                "/styles.css"
+                                "/css/**",
+                                "/js/**",
+                                "/images/**"
                         ).permitAll()
 
                         .requestMatchers(
-                                "/",
-                                "/index.html"
-                        ).authenticated()
-
-                        .requestMatchers(
+                                "/school",
+                                "/school/**",
                                 "/api/students",
                                 "/api/students/**"
                         ).hasRole("SCHOOL_ADMIN")
 
-                        // School management endpoints remain closed.
                         .requestMatchers("/api/schools/**").denyAll()
 
                         .anyRequest().denyAll()
                 )
-
                 .formLogin(form -> form
-                        .defaultSuccessUrl("/", true)
-                        .permitAll()
-                )
-
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?logout")
-                        .invalidateHttpSession(true)
-                        .clearAuthentication(true)
-                        .deleteCookies("JSESSIONID")
+                        .defaultSuccessUrl("/school", true)
                         .permitAll()
                 )
 

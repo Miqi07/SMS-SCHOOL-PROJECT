@@ -12,6 +12,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Getter
+@Setter
 public class StudentRecords {
 
     @NotBlank(message = "Student full name is required")
