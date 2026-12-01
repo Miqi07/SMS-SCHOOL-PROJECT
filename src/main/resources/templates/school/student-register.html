@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Student register</title></head>
+<body>
+<main>
+    <div class="page-heading">
+        <div><p class="eyebrow">SCHOOL ADMINISTRATION</p><h1>Student register</h1>
+            <p class="text-muted">View and manage admissions for your school.</p></div>
+        <a class="btn btn-primary" th:href="@{/school/admissions/new}">+ New admission</a>
+    </div>
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="stats-grid">
+        <article class="stat-card"><span>Total students</span><strong th:text="${totalCount}">0</strong></article>
+        <article class="stat-card"><span>Pending</span><strong th:text="${pendingCount}">0</strong></article>
+        <article class="stat-card"><span>Accepted</span><strong th:text="${acceptedCount}">0</strong></article>
+        <article class="stat-card"><span>Rejected</span><strong th:text="${rejectedCount}">0</strong></article>
+    </div>
+    <section class="register-panel">
+        <form id="studentFilters" class="filter-row" th:action="@{/school/students/table}" method="get"
+              hx-get="/school/students/table"
+              hx-trigger="keyup changed delay:300ms from:#q, change from:#className, change from:#status"
+              hx-target="#studentRows" hx-swap="outerHTML">
+            <input class="form-control search-input" id="q" name="q" type="search"
+                   placeholder="Search name or admission number" th:value="${q}">
+            <select class="form-select filter-select" id="className" name="className">
+                <option value="">All classes</option>
+                <option th:each="level : ${#numbers.sequence(1,6)}" th:value="'S' + ${level}"
+                        th:text="'Senior ' + ${level}" th:selected="${className == 'S' + level}"></option>
+            </select>
+            <select class="form-select filter-select" id="status" name="status">
+                <option value="">All statuses</option>
+                <option value="PENDING" th:selected="${status == 'PENDING'}">Pending</option>
+                <option value="ACCEPTED" th:selected="${status == 'ACCEPTED'}">Accepted</option>
+                <option value="REJECTED" th:selected="${status == 'REJECTED'}">Rejected</option>
+            </select>
+            <a class="btn btn-outline-secondary" th:href="@{/school/students}">Clear</a>
+        </form>
+        <div class="table-responsive">
+            <table class="table align-middle student-table">
+                <thead><tr><th>Admission no.</th><th>Student</th><th>Class</th><th>Guardian</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+                <tbody id="studentRows" th:replace="~{school/fragments/student-table :: tableContent}">
+                    <tr><td colspan="7">Loading students...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
