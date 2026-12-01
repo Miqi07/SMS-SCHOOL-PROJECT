@@ -9,7 +9,6 @@
             <p class="text-muted">Enter the student's details and parent or guardian contact.</p></div>
         <a class="btn btn-outline-secondary" th:href="@{/school/students}">Back to register</a>
     </div>
-    <div class="alert alert-danger" th:if="${#fields.hasAnyErrors()}">Please correct the highlighted fields and submit again.</div>
     <form th:action="@{/school/admissions}" th:object="${studentRecords}" method="post" class="form-panel">
         <section class="form-section">
             <h2>Student information</h2>
