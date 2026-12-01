@@ -1,0 +1,12 @@
+<tbody id="studentRows" th:fragment="tableContent">
+<tr th:if="${#lists.isEmpty(students)}"><td colspan="7" class="empty-state">No students match your search.</td></tr>
+<tr th:each="student : ${students}">
+    <td class="text-nowrap" th:text="${student.admissionNumber}">ADM-00001</td>
+    <td><strong th:text="${student.fullName}">Student name</strong></td>
+    <td th:text="${student.className}">S1</td>
+    <td th:text="${student.guardianName}">Guardian</td>
+    <td th:text="${student.guardianPhone}">Phone</td>
+    <td><span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(student.status)}" th:text="${student.status}">PENDING</span></td>
+    <td><a class="btn btn-sm btn-outline-primary" th:href="@{/school/students/{id}(id=${student.id})}">View</a></td>
+</tr>
+</tbody>
