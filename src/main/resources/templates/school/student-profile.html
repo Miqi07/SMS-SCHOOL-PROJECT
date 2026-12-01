@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Student profile</title></head>
+<body>
+<main>
+    <div class="page-heading">
+        <div><p class="eyebrow">STUDENT RECORD</p><h1 th:text="${student.fullName}">Student name</h1>
+            <p class="text-muted" th:text="${student.admissionNumber}">Admission number</p></div>
+        <a class="btn btn-outline-secondary" th:href="@{/school/students}">Back to register</a>
+    </div>
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <section class="profile-panel">
+        <div class="profile-status"><span class="text-muted">Admission status</span>
+            <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(student.status)}" th:text="${student.status}">PENDING</span></div>
+        <div class="profile-grid">
+            <div><span>Full name</span><strong th:text="${student.fullName}"></strong></div>
+            <div><span>Admission number</span><strong th:text="${student.admissionNumber}"></strong></div>
+            <div><span>Date of birth</span><strong th:text="${student.dateOfBirth}"></strong></div>
+            <div><span>Gender</span><strong th:text="${student.gender}"></strong></div>
+            <div><span>Class</span><strong th:text="${student.className}"></strong></div>
+            <div><span>Study arrangement</span><strong th:text="${student.studyArrangement}"></strong></div>
+            <div><span>Home address</span><strong th:text="${student.address != null and !student.address.isBlank() ? student.address : 'Not provided'}"></strong></div>
+            <div><span>Registration date</span><strong th:text="${student.createdAt}"></strong></div>
+        </div>
+        <hr><h2>Parent / guardian</h2>
+        <div class="profile-grid">
+            <div><span>Name</span><strong th:text="${student.guardianName}"></strong></div>
+            <div><span>Phone</span><strong th:text="${student.guardianPhone}"></strong></div>
+            <div><span>Email</span><strong th:text="${student.guardianEmail != null ? student.guardianEmail : 'Not provided'}"></strong></div>
+            <div><span>Emergency contact</span><strong th:text="${student.emergencyContact != null ? student.emergencyContact : 'Not provided'}"></strong></div>
+        </div>
+        <div class="decision-actions" th:if="${student.status == 'PENDING'}">
+            <form th:action="@{/school/students/{id}/status(id=${student.id})}" method="post">
+                <input type="hidden" name="status" value="ACCEPTED">
+                <button type="submit" class="btn btn-success">Accept admission</button>
+            </form>
+            <form th:action="@{/school/students/{id}/status(id=${student.id})}" method="post">
+                <input type="hidden" name="status" value="REJECTED">
+                <button type="submit" class="btn btn-outline-danger">Reject admission</button>
+            </form>
+        </div>
+        <p class="text-muted mt-3 mb-0" th:unless="${student.status == 'PENDING'}">A decision has already been recorded for this admission.</p>
+    </section>
+</main>
+</body>
+</html>
