@@ -14,26 +14,26 @@
             <h2>Student information</h2>
             <div class="row g-3">
                 <div class="col-md-6"><label class="form-label" for="fullName">Full name *</label>
-                    <input class="form-control" id="fullName" th:field="*{fullName}">
+                    <input class="form-control" id="fullName" th:field="*{fullName}" required maxlength="100" autocomplete="name">
                     <div class="field-error" th:errors="*{fullName}"></div></div>
                 <div class="col-md-6"><label class="form-label" for="dateOfBirth">Date of birth *</label>
-                    <input class="form-control" id="dateOfBirth" type="date" th:field="*{dateOfBirth}">
+                    <input class="form-control" id="dateOfBirth" type="date" th:field="*{dateOfBirth}" required>
                     <div class="field-error" th:errors="*{dateOfBirth}"></div></div>
                 <div class="col-md-4"><label class="form-label" for="gender">Gender *</label>
-                    <select class="form-select" id="gender" th:field="*{gender}">
+                    <select class="form-select" id="gender" th:field="*{gender}" required>
                         <option value="">Choose gender</option><option value="Female">Female</option><option value="Male">Male</option>
                     </select><div class="field-error" th:errors="*{gender}"></div></div>
                 <div class="col-md-4"><label class="form-label" for="className">Class *</label>
-                    <select class="form-select" id="className" th:field="*{className}">
+                    <select class="form-select" id="className" th:field="*{className}" required>
                         <option value="">Choose class</option>
                         <option th:each="level : ${#numbers.sequence(1,6)}" th:value="${'S' + level}" th:text="${'Senior ' + level}"></option>
                     </select><div class="field-error" th:errors="*{className}"></div></div>
                 <div class="col-md-4"><label class="form-label" for="studyArrangement">Study arrangement *</label>
-                    <select class="form-select" id="studyArrangement" th:field="*{studyArrangement}">
+                    <select class="form-select" id="studyArrangement" th:field="*{studyArrangement}" required>
                         <option value="">Choose arrangement</option><option value="DAY">Day</option><option value="BOARDING">Boarding</option>
                     </select><div class="field-error" th:errors="*{studyArrangement}"></div></div>
                 <div class="col-12"><label class="form-label" for="address">Home address</label>
-                    <textarea class="form-control" id="address" rows="2" th:field="*{address}"></textarea>
+                    <textarea class="form-control" id="address" rows="2" maxlength="250" th:field="*{address}" autocomplete="street-address"></textarea>
                     <div class="field-error" th:errors="*{address}"></div></div>
             </div>
         </section>
@@ -41,16 +41,16 @@
             <h2>Parent / guardian</h2>
             <div class="row g-3">
                 <div class="col-md-6"><label class="form-label" for="guardianName">Full name *</label>
-                    <input class="form-control" id="guardianName" th:field="*{guardianName}">
+                    <input class="form-control" id="guardianName" th:field="*{guardianName}" required maxlength="100" autocomplete="name">
                     <div class="field-error" th:errors="*{guardianName}"></div></div>
                 <div class="col-md-6"><label class="form-label" for="guardianPhone">Phone number *</label>
-                    <input class="form-control" id="guardianPhone" type="tel" th:field="*{guardianPhone}">
+                    <input class="form-control" id="guardianPhone" type="tel" th:field="*{guardianPhone}" required maxlength="20" autocomplete="tel">
                     <div class="field-error" th:errors="*{guardianPhone}"></div></div>
                 <div class="col-md-6"><label class="form-label" for="guardianEmail">Email</label>
-                    <input class="form-control" id="guardianEmail" type="email" th:field="*{guardianEmail}">
+                    <input class="form-control" id="guardianEmail" type="email" th:field="*{guardianEmail}" maxlength="100" autocomplete="email">
                     <div class="field-error" th:errors="*{guardianEmail}"></div></div>
                 <div class="col-md-6"><label class="form-label" for="emergencyContact">Emergency contact</label>
-                    <input class="form-control" id="emergencyContact" type="tel" th:field="*{emergencyContact}">
+                    <input class="form-control" id="emergencyContact" type="tel" th:field="*{emergencyContact}" maxlength="20">
                     <div class="field-error" th:errors="*{emergencyContact}"></div></div>
             </div>
         </section>
