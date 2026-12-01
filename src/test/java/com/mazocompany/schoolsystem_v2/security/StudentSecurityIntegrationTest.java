@@ -336,6 +336,128 @@ class StudentSecurityIntegrationTest {
         org.junit.jupiter.api.Assertions.assertEquals(1, count);
     }
 
+    @Test
+    void unauthenticatedUserCannotOpenThymeleafStudentRegister()
+            throws Exception {
+
+        mockMvc.perform(get("/school/students"))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void schoolAdministratorCanOpenOwnThymeleafStudentProfile()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/school/students/{id}", schoolAStudentId)
+                        .session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("school/student-profile"))
+                .andExpect(model().attributeExists("student"));
+    }
+
+    @Test
+    void schoolAdministratorCannotOpenAnotherSchoolsThymeleafStudentProfile()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/school/students/{id}", schoolBStudentId)
+                        .session(session))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void htmxRegisterFilterReturnsOnlyTheStudentTableFragment()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/school/students/table")
+                        .session(session)
+                        .header("HX-Request", "true")
+                        .param("q", "Belonging"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(
+                        "school/fragments/student-table :: tableContent"))
+                .andExpect(model().attribute("students",
+                        org.hamcrest.Matchers.hasSize(1)));
+    }
+
+    @Test
+    void normalRegisterFilterRequestReturnsACompletePage()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/school/students/table")
+                        .session(session)
+                        .param("q", "Belonging"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("school/student-register"))
+                .andExpect(model().attributeExists(
+                        "totalCount",
+                        "pendingCount",
+                        "acceptedCount",
+                        "rejectedCount"
+                ));
+    }
+
+    @Test
+    void invalidThymeleafAdmissionIsRedisplayedWithValidationErrors()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(post("/school/admissions")
+                        .session(session)
+                        .with(csrf())
+                        .param("fullName", "")
+                        .param("dateOfBirth", "2010-05-12")
+                        .param("gender", "Male")
+                        .param("className", "S2")
+                        .param("studyArrangement", "DAY")
+                        .param("guardianName", "Test Parent")
+                        .param("guardianPhone", "+256700000004"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("school/admission-form"))
+                .andExpect(model().attributeHasFieldErrors(
+                        "studentRecords", "fullName"));
+    }
+
+    @Test
+    void thymeleafAdmissionFormIncludesCsrfProtection()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/school/admissions/new").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(
+                        org.hamcrest.Matchers.containsString("name=\"_csrf\"")));
+    }
+
+    @Test
+    void schoolAdmissionStatusPostWithoutCsrfTokenIsRejected()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(post("/school/students/{id}/status", schoolAStudentId)
+                        .session(session)
+                        .param("status", "ACCEPTED"))
+                .andExpect(status().isForbidden());
+
+        String status = jdbcTemplate.queryForObject(
+                "SELECT status FROM students WHERE id = ?",
+                String.class,
+                schoolAStudentId
+        );
+
+        org.junit.jupiter.api.Assertions.assertEquals("PENDING", status);
+    }
+
     private MockHttpSession login(String email) throws Exception {
 
         MvcResult result = mockMvc.perform(
