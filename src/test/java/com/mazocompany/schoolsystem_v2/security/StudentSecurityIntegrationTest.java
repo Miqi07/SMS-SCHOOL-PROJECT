@@ -458,6 +458,37 @@ class StudentSecurityIntegrationTest {
         org.junit.jupiter.api.Assertions.assertEquals("PENDING", status);
     }
 
+    @Test
+    void unauthenticatedUserCanOpenCustomLoginPage()
+            throws Exception {
+
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("login"))
+                .andExpect(content().string(
+                        org.hamcrest.Matchers.containsString("name=\"_csrf\"")));
+    }
+
+    @Test
+    void unauthenticatedUserVisitingRootIsRedirectedToLogin()
+            throws Exception {
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("http://localhost/login"));
+    }
+
+    @Test
+    void authenticatedSchoolAdministratorRootRedirectsToRegister()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/school/students"));
+    }
+
     private MockHttpSession login(String email) throws Exception {
 
         MvcResult result = mockMvc.perform(
