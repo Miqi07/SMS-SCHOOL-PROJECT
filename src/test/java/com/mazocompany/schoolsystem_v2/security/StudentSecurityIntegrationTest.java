@@ -1,7 +1,6 @@
 
 package com.mazocompany.schoolsystem_v2.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -272,6 +271,7 @@ class StudentSecurityIntegrationTest {
                                 .password(PASSWORD)
 
                 )
+
                 .andExpect(authenticated())
                 .andReturn();
 
