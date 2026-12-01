@@ -25,8 +25,8 @@
                    placeholder="Search name or admission number" th:value="${q}">
             <select class="form-select filter-select" id="className" name="className">
                 <option value="">All classes</option>
-                <option th:each="level : ${#numbers.sequence(1,6)}" th:value="'S' + ${level}"
-                        th:text="'Senior ' + ${level}" th:selected="${className == 'S' + level}"></option>
+                <option th:each="level : ${#numbers.sequence(1,6)}" th:value="${'S' + level}"
+                        th:text="${'Senior ' + level}" th:selected="${className == 'S' + level}"></option>
             </select>
             <select class="form-select filter-select" id="status" name="status">
                 <option value="">All statuses</option>
