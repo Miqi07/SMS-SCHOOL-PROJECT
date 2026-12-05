@@ -66,6 +66,10 @@ public class SchoolUser {
         this.role = role;
     }
 
+    public void activate() {
+        this.status = UserStatus.ACTIVE;
+    }
+
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {

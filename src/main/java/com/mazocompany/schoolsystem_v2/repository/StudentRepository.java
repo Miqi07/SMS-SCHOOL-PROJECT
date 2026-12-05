@@ -54,4 +54,9 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     long countBySchool_Id(UUID schoolId);
 
     long countBySchool_IdAndStatus(UUID schoolId, String status);
+
+    boolean existsBySchool_IdAndAdmissionNumber(
+            UUID schoolId,
+            String admissionNumber
+    );
 }
