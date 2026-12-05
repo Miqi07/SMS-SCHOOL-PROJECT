@@ -500,6 +500,56 @@ class StudentSecurityIntegrationTest {
     }
 
     @Test
+    void malformedDateOfBirthIsShownAsFriendlyFieldValidationError()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(post("/school/admissions")
+                        .session(session)
+                        .with(csrf())
+                        .param("fullName", "Date Validation Student")
+                        .param("dateOfBirth", "212112-12-02")
+                        .param("gender", "Male")
+                        .param("className", "S2")
+                        .param("studyArrangement", "DAY")
+                        .param("guardianName", "Test Parent")
+                        .param("guardianPhone", "+256700000004"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("school/admission-form"))
+                .andExpect(model().attributeHasFieldErrors(
+                        "studentRecords", "dateOfBirth"))
+                .andExpect(content().string(containsString(
+                        "Enter a valid date of birth")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        containsString("Failed to convert property value"))));
+    }
+
+    @Test
+    void futureDateOfBirthIsRejectedByBeanValidation()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(post("/school/admissions")
+                        .session(session)
+                        .with(csrf())
+                        .param("fullName", "Future Date Student")
+                        .param("dateOfBirth", "2121-12-02")
+                        .param("gender", "Male")
+                        .param("className", "S2")
+                        .param("studyArrangement", "DAY")
+                        .param("guardianName", "Test Parent")
+                        .param("guardianPhone", "+256700000004"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("school/admission-form"))
+                .andExpect(model().attributeHasFieldErrors(
+                        "studentRecords", "dateOfBirth"))
+                .andExpect(content().string(containsString(
+                        "Date of birth must be in the past")));
+    }
+
+    @Test
     void thymeleafAdmissionFormIncludesCsrfProtection()
             throws Exception {
 
