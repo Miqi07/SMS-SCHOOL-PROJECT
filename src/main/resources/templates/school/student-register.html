@@ -21,7 +21,7 @@
         <form id="studentFilters" class="filter-row" th:action="@{/school/students/table}" method="get"
               hx-get="/school/students/table"
               hx-trigger="keyup changed delay:300ms from:#q, change from:#className, change from:#status"
-              hx-target="#studentRows" hx-swap="outerHTML">
+              hx-target="#registerResults" hx-swap="outerHTML">
             <input class="form-control search-input" id="q" name="q" type="search"
                    placeholder="Search name or admission number" th:value="${q}">
             <select class="form-select filter-select" id="className" name="className">
@@ -50,7 +50,8 @@
                     <th></th>
                 </tr>
                 </thead>
-                <tbody id="studentRows" th:replace="~{school/fragments/student-table :: tableContent}">
+                <tbody  id="registerResults"
+                        th:replace="~{school/fragments/student-table :: registerResults}">
                 <tr>
                     <td colspan="7">Loading students...</td>
                 </tr>

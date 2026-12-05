@@ -15,6 +15,8 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.persistence.EntityManager;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -384,8 +386,12 @@ class StudentSecurityIntegrationTest {
                         .param("q", "Belonging"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(
-                        "school/fragments/student-table :: tableContent"))
-                .andExpect(model().attribute("students",
+                        "school/fragments/student-table :: registerResults"
+                ))
+                .andExpect(content().string(
+                        containsString("id=\"registerResults\"")
+                ))
+                 .andExpect(model().attribute("students",
                         org.hamcrest.Matchers.hasSize(1)));
     }
 

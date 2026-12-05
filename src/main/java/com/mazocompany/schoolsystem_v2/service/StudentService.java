@@ -7,7 +7,8 @@ import com.mazocompany.schoolsystem_v2.entity.Student;
 import com.mazocompany.schoolsystem_v2.repository.SchoolRepository;
 import com.mazocompany.schoolsystem_v2.repository.StudentRepository;
 import com.mazocompany.schoolsystem_v2.security.CurrentSchoolProvider;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,39 @@ public class StudentService {
         this.currentSchoolProvider = currentSchoolProvider;
     }
 
+    @Transactional(readOnly = true)
+    public Page<Student> searchForCurrentSchool(
+            String query,
+            String className,
+            String status,
+            Pageable pageable
+    ) {
+        UUID schoolId = currentSchoolProvider.getSchoolId();
+
+        return studentRepository.searchForSchool(
+                schoolId,
+                query,
+                className,
+                status,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public long countForCurrentSchool() {
+        UUID schoolId = currentSchoolProvider.getSchoolId();
+        return studentRepository.countBySchool_Id(schoolId);
+    }
+
+    @Transactional(readOnly = true)
+    public long countByStatusForCurrentSchool(String status) {
+        UUID schoolId = currentSchoolProvider.getSchoolId();
+
+        return studentRepository.countBySchool_IdAndStatus(
+                schoolId,
+                status
+        );
+    }
     @Transactional
     public Student save(StudentRecords studentRecord) {
 

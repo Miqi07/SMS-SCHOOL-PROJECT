@@ -33,15 +33,12 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/app.js",
-                                "/styles.css",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**"
                         ).permitAll()
                         .requestMatchers(
-                                "/",
-                                "/index.html"
+                                "/"
                         ).authenticated()
                         .requestMatchers(
                                 "/school",

@@ -1,3 +1,4 @@
+
 package com.mazocompany.schoolsystem_v2.controller;
 
 import com.mazocompany.schoolsystem_v2.dto.StudentRecords;
@@ -6,18 +7,20 @@ import com.mazocompany.schoolsystem_v2.service.StudentService;
 
 import jakarta.validation.Valid;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
-import java.util.Locale;
-
 @Controller
 @RequestMapping("/school")
 public class SchoolWebController {
+
+    private static final int PAGE_SIZE = 20;
 
     private final StudentService studentService;
 
@@ -62,21 +65,12 @@ public class SchoolWebController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String className,
             @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
             Model model) {
 
-        List<Student> all = studentService.returnAll();
-
-        model.addAttribute("students", filter(all, q, className, status));
-        model.addAttribute("totalCount", all.size());
-        model.addAttribute("pendingCount", count(all, "PENDING"));
-        model.addAttribute("acceptedCount", count(all, "ACCEPTED"));
-        model.addAttribute("rejectedCount", count(all, "REJECTED"));
-
-        model.addAttribute("q", q == null ? "" : q);
-        model.addAttribute("className", className == null ? "" : className);
-        model.addAttribute("status", status == null ? "" : status);
-
-        return "school/student-register";
+        return renderStudentRegister(
+                q, className, status, page, false, model
+        );
     }
 
     @GetMapping("/students/table")
@@ -84,29 +78,112 @@ public class SchoolWebController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String className,
             @RequestParam(required = false) String status,
-            @RequestHeader(value = "HX-Request", required = false) String hxRequest,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestHeader(value = "HX-Request", required = false)
+            String hxRequest,
             Model model) {
 
-        List<Student> all = studentService.returnAll();
-        List<Student> filtered = filter(all, q, className, status);
+        return renderStudentRegister(
+                q,
+                className,
+                status,
+                page,
+                "true".equalsIgnoreCase(hxRequest),
+                model
+        );
+    }
 
-        // HTMX receives only the table body. A normal browser request receives
-        // the complete register page, so the form still works without JavaScript.
-        if ("true".equalsIgnoreCase(hxRequest)) {
-            model.addAttribute("students", filtered);
-            return "school/fragments/student-table :: tableContent";
+    private String renderStudentRegister(
+            String q,
+            String className,
+            String status,
+            int pageNumber,
+            boolean htmxRequest,
+            Model model) {
+
+        String query = q == null ? "" : q.trim();
+
+        if (query.length() > 100) {
+            query = query.substring(0, 100);
         }
 
-        model.addAttribute("students", filtered);
-        model.addAttribute("totalCount", all.size());
-        model.addAttribute("pendingCount", count(all, "PENDING"));
-        model.addAttribute("acceptedCount", count(all, "ACCEPTED"));
-        model.addAttribute("rejectedCount", count(all, "REJECTED"));
-        model.addAttribute("q", q == null ? "" : q);
-        model.addAttribute("className", className == null ? "" : className);
-        model.addAttribute("status", status == null ? "" : status);
+        String selectedClass = normalizeClassName(className);
+        String selectedStatus = normalizeStatus(status);
+
+        int safePage = Math.max(pageNumber, 0);
+
+        PageRequest pageable = PageRequest.of(
+                safePage,
+                PAGE_SIZE,
+                Sort.by(
+                        Sort.Order.asc("fullName"),
+                        Sort.Order.asc("id")
+                )
+        );
+
+        Page<Student> studentPage =
+                studentService.searchForCurrentSchool(
+                        query,
+                        selectedClass,
+                        selectedStatus,
+                        pageable
+                );
+
+        model.addAttribute("students", studentPage.getContent());
+        model.addAttribute("studentPage", studentPage);
+
+        model.addAttribute(
+                "totalCount",
+                studentService.countForCurrentSchool()
+        );
+
+        model.addAttribute(
+                "pendingCount",
+                studentService.countByStatusForCurrentSchool("PENDING")
+        );
+
+        model.addAttribute(
+                "acceptedCount",
+                studentService.countByStatusForCurrentSchool("ACCEPTED")
+        );
+
+        model.addAttribute(
+                "rejectedCount",
+                studentService.countByStatusForCurrentSchool("REJECTED")
+        );
+
+        model.addAttribute("q", query);
+        model.addAttribute("className", selectedClass);
+        model.addAttribute("status", selectedStatus);
+
+        if (htmxRequest) {
+            return "school/fragments/student-table :: registerResults";
+        }
 
         return "school/student-register";
+    }
+
+    private String normalizeClassName(String className) {
+        if (className == null) {
+            return "";
+        }
+
+        String value = className.trim().toUpperCase();
+
+        return value.matches("S[1-6]") ? value : "";
+    }
+
+    private String normalizeStatus(String status) {
+        if (status == null) {
+            return "";
+        }
+
+        String value = status.trim().toUpperCase();
+
+        return switch (value) {
+            case "PENDING", "ACCEPTED", "REJECTED" -> value;
+            default -> "";
+        };
     }
 
     @GetMapping("/students/{id}")
@@ -136,46 +213,5 @@ public class SchoolWebController {
         );
 
         return "redirect:/school/students/" + id;
-    }
-
-    private List<Student> filter(
-            List<Student> students,
-            String q,
-            String className,
-            String status) {
-
-        String query = q == null
-                ? ""
-                : q.trim().toLowerCase(Locale.ROOT);
-
-        return students.stream()
-                .filter(s ->
-                        query.isEmpty()
-                                || safe(s.getFullName()).contains(query)
-                                || safe(s.getAdmissionNumber()).contains(query)
-                )
-                .filter(s ->
-                        className == null
-                                || className.isBlank()
-                                || className.equals(s.getClassName())
-                )
-                .filter(s ->
-                        status == null
-                                || status.isBlank()
-                                || status.equalsIgnoreCase(s.getStatus())
-                )
-                .toList();
-    }
-
-    private long count(List<Student> students, String status) {
-        return students.stream()
-                .filter(s -> status.equalsIgnoreCase(s.getStatus()))
-                .count();
-    }
-
-    private String safe(String value) {
-        return value == null
-                ? ""
-                : value.toLowerCase(Locale.ROOT);
     }
 }
