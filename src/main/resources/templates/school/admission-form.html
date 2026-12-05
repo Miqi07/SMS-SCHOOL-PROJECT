@@ -20,7 +20,8 @@
                     <div class="field-error" th:errors="*{fullName}"></div>
                 </div>
                 <div class="col-md-6"><label class="form-label" for="dateOfBirth">Date of birth *</label>
-                    <input class="form-control" id="dateOfBirth" type="date" th:field="*{dateOfBirth}" required>
+                    <input class="form-control" id="dateOfBirth" type="date" th:field="*{dateOfBirth}" required
+                           th:classappend="${#fields.hasErrors('dateOfBirth')} ? ' is-invalid' : ''">
                     <div class="field-error" th:errors="*{dateOfBirth}"></div>
                 </div>
                 <div class="col-md-4"><label class="form-label" for="gender">Gender *</label>
