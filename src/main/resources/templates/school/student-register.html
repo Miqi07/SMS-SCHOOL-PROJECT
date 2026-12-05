@@ -37,27 +37,11 @@
             </select>
             <a class="btn btn-outline-secondary" th:href="@{/school/students}">Clear</a>
         </form>
-        <div class="table-responsive">
-            <table class="table align-middle student-table">
-                <thead>
-                <tr>
-                    <th>Admission no.</th>
-                    <th>Student</th>
-                    <th>Class</th>
-                    <th>Guardian</th>
-                    <th>Phone</th>
-                    <th>Status</th>
-                    <th></th>
-                </tr>
-                </thead>
-                <tbody  id="registerResults"
-                        th:replace="~{school/fragments/student-table :: registerResults}">
-                <tr>
-                    <td colspan="7">Loading students...</td>
-                </tr>
-                </tbody>
-            </table>
+        <div id="registerResults"
+             th:replace="~{school/fragments/student-table :: registerResults}">
+            <p>Loading students...</p>
         </div>
+
     </section>
 </main>
 </body>

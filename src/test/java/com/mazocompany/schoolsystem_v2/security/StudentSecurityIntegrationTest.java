@@ -396,6 +396,69 @@ class StudentSecurityIntegrationTest {
     }
 
     @Test
+    void studentRegisterPaginationIsSchoolScopedAndPreservesFilters()
+            throws Exception {
+
+        // School A already has one student from setUp().
+        // Add 20 more, giving School A 21 students.
+        for (int i = 0; i < 20; i++) {
+            insertStudent(
+                    schoolAId,
+                    String.format("Pagination Student %02d", i),
+                    String.format("ADM-PAGE-A-%02d", i)
+            );
+        }
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/school/students/table")
+                        .session(session)
+                        .header("HX-Request", "true")
+                        .param("page", "1")
+                        .param("className", "S1")
+                        .param("status", "PENDING"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(
+                        "school/fragments/student-table :: registerResults"
+                ))
+                .andExpect(model().attribute("students",
+                        org.hamcrest.Matchers.hasSize(1)))
+                .andExpect(model().attribute("className", "S1"))
+                .andExpect(model().attribute("status", "PENDING"))
+                .andExpect(model().attribute("studentPage",
+                        org.hamcrest.Matchers.hasProperty("totalElements",
+                                org.hamcrest.Matchers.is(21L))))
+                .andExpect(content().string(
+                        containsString("Page 2 of 2")
+                ))
+                .andExpect(content().string(
+                        org.hamcrest.Matchers.not(
+                                containsString("Student Belonging To School B")
+                        )
+                ));
+    }
+
+    @Test
+    void studentRegisterAppliesSearchClassAndStatusFiltersTogether()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_A_ADMIN);
+
+        mockMvc.perform(get("/school/students/table")
+                        .session(session)
+                        .header("HX-Request", "true")
+                        .param("q", "Belonging")
+                        .param("className", "S1")
+                        .param("status", "PENDING"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("students",
+                        org.hamcrest.Matchers.hasSize(1)))
+                .andExpect(model().attribute("q", "Belonging"))
+                .andExpect(model().attribute("className", "S1"))
+                .andExpect(model().attribute("status", "PENDING"));
+    }
+
+    @Test
     void normalRegisterFilterRequestReturnsACompletePage()
             throws Exception {
 
