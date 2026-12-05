@@ -41,6 +41,15 @@ public class VisualTestDataSeeder implements ApplicationRunner {
     private static final String SCHOOL_PHONE =
             "+256700000001";
 
+    private static final String SECOND_SCHOOL_NAME =
+            "Mazo Visual Testing Secondary School B";
+
+    private static final String SECOND_SCHOOL_EMAIL =
+            "visual-school-b@schoolsystem.test";
+
+    private static final String SECOND_ADMIN_EMAIL =
+            "visual.admin.b@schoolsystem.test";
+
     private final SchoolRepository schoolRepository;
     private final SchoolUserRepository schoolUserRepository;
     private final StudentRepository studentRepository;
@@ -99,8 +108,23 @@ public class VisualTestDataSeeder implements ApplicationRunner {
                 ));
 
         ensureAdministrator(school);
-
         seedStudents(school);
+
+        // A second isolated tenant is provided for manual tenant-boundary checks.
+        School secondSchool = schoolRepository
+                .findByContactEmailIgnoreCase(SECOND_SCHOOL_EMAIL)
+                .orElseGet(() -> schoolRepository.saveAndFlush(
+                        new School(
+                                SECOND_SCHOOL_NAME,
+                                SECOND_SCHOOL_EMAIL,
+                                "+256700000002",
+                                "Wakiso, Uganda"
+                        )
+                ));
+
+        ensureAdministrator(secondSchool, SECOND_ADMIN_EMAIL,
+                "Visual Test Administrator B", "+256700000002");
+        seedSecondSchoolStudent(secondSchool);
 
         System.out.println(
                 "Visual-test data is ready. Database: " +
@@ -127,9 +151,23 @@ public class VisualTestDataSeeder implements ApplicationRunner {
     }
 
     private void ensureAdministrator(School school) {
+        ensureAdministrator(
+                school,
+                adminEmail,
+                "Visual Test Administrator",
+                SCHOOL_PHONE
+        );
+    }
+
+    private void ensureAdministrator(
+            School school,
+            String email,
+            String fullName,
+            String phone
+    ) {
 
         var existingUser = schoolUserRepository
-                .findByEmailIgnoreCase(adminEmail);
+                .findByEmailIgnoreCase(email);
 
         if (existingUser.isPresent()) {
 
@@ -160,9 +198,9 @@ public class VisualTestDataSeeder implements ApplicationRunner {
 
         SchoolUser admin = new SchoolUser(
                 school,
-                "Visual Test Administrator",
-                adminEmail,
-                SCHOOL_PHONE,
+                fullName,
+                email,
+                phone,
                 passwordEncoder.encode(adminPassword),
                 UserRole.SCHOOL_ADMIN
         );
@@ -170,6 +208,34 @@ public class VisualTestDataSeeder implements ApplicationRunner {
         admin.activate();
 
         schoolUserRepository.save(admin);
+    }
+
+    private void seedSecondSchoolStudent(School school) {
+
+        String admissionNumber = "VIS-B-0001";
+
+        if (studentRepository.existsBySchool_IdAndAdmissionNumber(
+                school.getId(),
+                admissionNumber
+        )) {
+            return;
+        }
+
+        Student student = new Student();
+        student.setSchool(school);
+        student.setAdmissionNumber(admissionNumber);
+        student.setFullName("Second School Sample Student");
+        student.setDateOfBirth(LocalDate.of(2011, 6, 15));
+        student.setGender("Male");
+        student.setClassName("S2");
+        student.setStudyArrangement("DAY");
+        student.setAddress("Wakiso, Uganda");
+        student.setGuardianName("Second School Guardian");
+        student.setGuardianPhone("+256700000099");
+        student.setGuardianEmail("guardian.b@example.test");
+        student.setEmergencyContact("+256710000099");
+        student.setStatus("PENDING");
+        studentRepository.save(student);
     }
 
     private void seedStudents(School school) {
