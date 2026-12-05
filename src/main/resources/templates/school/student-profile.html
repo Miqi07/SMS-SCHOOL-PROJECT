@@ -3,7 +3,7 @@
       th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
 <head><title>Student profile</title></head>
 <body>
-<main>
+<main class="container page-container">
     <div class="page-heading">
         <div><p class="eyebrow">STUDENT RECORD</p>
             <h1 th:text="${student.fullName}">Student name</h1>
