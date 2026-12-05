@@ -289,6 +289,23 @@ class StudentSecurityIntegrationTest {
     }
 
     @Test
+    void schoolBStudentRegisterShowsOnlySchoolBStudents()
+            throws Exception {
+
+        MockHttpSession session = login(SCHOOL_B_ADMIN);
+
+        mockMvc.perform(get("/school/students").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("school/student-register"))
+                .andExpect(model().attribute("students",
+                        org.hamcrest.Matchers.hasSize(1)))
+                .andExpect(content().string(containsString(
+                        "Student Belonging To School B")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        containsString("Student Belonging To School A"))));
+    }
+
+    @Test
     void schoolAdministratorCanOpenThymeleafAdmissionForm()
             throws Exception {
 
