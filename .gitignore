@@ -17,6 +17,8 @@ target/
 *.dumps
 *.dump
 
+#Build Logs
+build.log
 
 # Environment variables and secrets
 .env
